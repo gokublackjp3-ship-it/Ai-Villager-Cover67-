@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Vill Covers</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-black text-white overflow-hidden">
+
+<!-- LOADING SCREEN -->
+<div id="loading" class="fixed inset-0 flex flex-col items-center justify-center bg-black z-50">
+  <div id="logo" class="text-5xl transition-all duration-1000">🧑‍🌾</div>
+  <div id="loadingText" class="mt-4 text-lg opacity-0">Loading<span id="dots">...</span></div>
+</div>
+
+<!-- CUTSCENE -->
+<div id="cutscene" class="hidden fixed inset-0 bg-black z-40 flex flex-col items-center justify-center text-center p-6">
+  <button onclick="skipCutscene()" class="absolute top-4 right-4 bg-gray-700 px-4 py-1 rounded">Skip</button>
+  <p id="cutText" class="text-xl max-w-xl"></p>
+</div>
+
+<!-- MAIN SITE -->
+<div id="site" class="hidden bg-gray-900 min-h-screen">
+
+<header class="p-6 text-center bg-gray-800">
+  <h1 class="text-4xl font-bold">AI Vill Covers</h1>
+  <p class="text-gray-400">Minecraft Villager Song Covers</p>
+
+  <div class="mt-4 space-x-4">
+    <a href="https://www.youtube.com/@AiVillCovers67" target="_blank" class="bg-red-600 px-4 py-2 rounded">@AiVillCovers67</a>
+    <a href="https://www.youtube.com/@Retro-r4y" target="_blank" class="bg-blue-600 px-4 py-2 rounded">@Retro-r4y</a>
+  </div>
+</header>
+
+<!-- SETTINGS -->
+<div class="absolute top-4 left-4">
+  <button onclick="toggleSetting()" class="bg-gray-700 px-3 py-1 rounded">⚙️</button>
+</div>
+
+<!-- TABS -->
+<div class="flex justify-center mt-6 gap-4">
+  <button onclick="showTab('videos')" class="px-6 py-2 bg-blue-600 rounded">Videos</button>
+  <button onclick="showTab('downloads')" class="px-6 py-2 bg-green-600 rounded">MP3</button>
+</div>
+
+<!-- VIDEOS -->
+<div id="videos" class="p-6">
+  <iframe class="w-full" height="400" src="https://www.youtube.com/embed?listType=user_uploads&list=AiVillCovers67"></iframe>
+</div>
+
+<!-- DOWNLOADS -->
+<div id="downloads" class="hidden p-6">
+  <p>Add your MP3 links here</p>
+</div>
+
+</div>
+
+<script>
+let playCutscene = localStorage.getItem('cutscene') !== 'off';
+
+function toggleSetting(){
+  playCutscene = !playCutscene;
+  localStorage.setItem('cutscene', playCutscene ? 'on':'off');
+  alert('Cutscene: ' + (playCutscene ? 'ON':'OFF'));
+}
+
+function showTab(tab){
+  document.getElementById('videos').classList.add('hidden');
+  document.getElementById('downloads').classList.add('hidden');
+  document.getElementById(tab).classList.remove('hidden');
+}
+
+// LOADING ANIMATION
+setTimeout(()=>{
+  document.getElementById('logo').style.transform='scale(0.5)';
+  document.getElementById('loadingText').style.opacity=1;
+},2000);
+
+setTimeout(()=>{
+  document.getElementById('logo').style.transform='scale(1.5)';
+},4000);
+
+setTimeout(()=>{
+  document.getElementById('loading').style.display='none';
+  if(playCutscene){ startCutscene(); } else { startSite(); }
+},5000);
+
+// CUTSCENE
+const lines=[
+"Hi",
+"Villager Covers here",
+"I made this website because some fan asked me to share downloads",
+"So instead of that",
+"I made a website for you guys",
+"You can watch videos and download covers",
+"I'm actually @retro-r4y",
+"Enjoy and subscribe to both channels",
+"Thanks guys",
+"Shoutout to @BravoMC06"
+];
+
+let i=0;
+function startCutscene(){
+  document.getElementById('cutscene').classList.remove('hidden');
+  nextLine();
+}
+
+function nextLine(){
+  if(i>=lines.length){ startSite(); return; }
+  document.getElementById('cutText').innerText=lines[i];
+  i++;
+  setTimeout(nextLine,2000);
+}
+
+function skipCutscene(){ startSite(); }
+
+function startSite(){
+  document.getElementById('cutscene').style.display='none';
+  document.getElementById('site').classList.remove('hidden');
+}
+</script>
+
+</body>
+</html>
