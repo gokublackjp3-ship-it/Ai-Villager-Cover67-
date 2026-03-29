@@ -5,91 +5,140 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AI Vill Covers</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Minecraft&display=swap" rel="stylesheet">
+<style>
+  body, html { font-family:'Minecraft', sans-serif; margin:0; padding:0; overflow-x:hidden; }
+
+  /* MOJANG LOADING */
+  #mojangLoad {
+    position: fixed; inset:0; background:#ff0000; display:flex;
+    justify-content:center; align-items:center; flex-direction:column; z-index:9999;
+  }
+  #mojangText {
+    font-size:5rem; color:white; letter-spacing:0.2em; transition: all 0.5s ease;
+  }
+  .explode { transform: scale(3) rotate(10deg); opacity:0; transition: all 0.7s ease; }
+
+  /* CUTSCENE */
+  #cutscene {
+    position: fixed; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center;
+    background:black; color:white; text-align:center; z-index:900; padding:1rem;
+  }
+
+  /* MAIN SITE */
+  #site {
+    min-height:100vh; padding:2rem;
+    background: url('minecraft-bg.png') repeat;
+    background-size: cover;
+    transform: translateY(100vh);
+    transition: transform 1.5s ease;
+  }
+
+  /* SETTINGS SIDEBAR */
+  #settingsBar {
+    position: fixed; left:-250px; top:0; width:250px; height:100%;
+    background:#1f2937; color:white; padding:1rem; transition: left 0.5s;
+    z-index:1000;
+  }
+
+  /* VIDEO GALLERY */
+  .video-gallery { display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; }
+  .video-card { width:250px; background:rgba(255,255,255,0.1); border:2px solid #fff; padding:0.5rem; text-align:center; }
+  .video-card img { width:100%; }
+</style>
 </head>
-<body class="bg-black text-white overflow-hidden">
+<body class="bg-black text-white">
+
+<!-- MOJANG LOADING -->
+<div id="mojangLoad">
+  <div id="mojangText">Mojangles</div>
+  <div class="mt-4 text-white opacity-50">Loading into Retro’s Minecraft World...</div>
+</div>
 
 <!-- LOADING SCREEN -->
-<div id="loading" class="fixed inset-0 flex flex-col items-center justify-center bg-black z-50">
+<div id="loading" class="fixed inset-0 flex flex-col items-center justify-center bg-red-900 z-50 hidden">
   <div id="logo" class="text-5xl transition-all duration-1000">🧑‍🌾</div>
   <div id="loadingText" class="mt-4 text-lg opacity-0">Loading<span id="dots">...</span></div>
 </div>
 
 <!-- CUTSCENE -->
-<div id="cutscene" class="hidden fixed inset-0 bg-black z-40 flex flex-col items-center justify-center text-center p-6">
-  <button onclick="skipCutscene()" class="absolute top-4 right-4 bg-gray-700 px-4 py-1 rounded">Skip</button>
+<div id="cutscene" class="hidden">
+  <button onclick="toggleCutsceneSidebar()" class="absolute top-4 right-4 bg-gray-700 px-4 py-1 rounded">⚙️</button>
   <p id="cutText" class="text-xl max-w-xl"></p>
 </div>
 
-<!-- MAIN SITE -->
-<div id="site" class="hidden bg-gray-900 min-h-screen">
+<!-- SETTINGS SIDEBAR -->
+<div id="settingsBar">
+  <h2 class="text-xl font-bold mb-4">Settings</h2>
+  <p>Cutscene auto-play for new users:</p>
+  <label class="inline-flex items-center mt-2">
+    <input type="checkbox" id="cutsceneToggle" class="form-checkbox h-5 w-5 text-blue-600">
+    <span class="ml-2">ON/OFF</span>
+  </label>
+</div>
 
+<!-- MAIN SITE -->
+<div id="site" class="hidden">
 <header class="p-6 text-center bg-gray-800">
   <h1 class="text-4xl font-bold">AI Vill Covers</h1>
   <p class="text-gray-400">Minecraft Villager Song Covers</p>
-
   <div class="mt-4 space-x-4">
     <a href="https://www.youtube.com/@AiVillCovers67" target="_blank" class="bg-red-600 px-4 py-2 rounded">@AiVillCovers67</a>
     <a href="https://www.youtube.com/@Retro-r4y" target="_blank" class="bg-blue-600 px-4 py-2 rounded">@Retro-r4y</a>
   </div>
 </header>
 
-<!-- SETTINGS -->
-<div class="absolute top-4 left-4">
-  <button onclick="toggleSetting()" class="bg-gray-700 px-3 py-1 rounded">⚙️</button>
-</div>
-
-<!-- TABS -->
 <div class="flex justify-center mt-6 gap-4">
   <button onclick="showTab('videos')" class="px-6 py-2 bg-blue-600 rounded">Videos</button>
   <button onclick="showTab('downloads')" class="px-6 py-2 bg-green-600 rounded">MP3</button>
 </div>
 
-<!-- VIDEOS -->
-<div id="videos" class="p-6">
-  <iframe class="w-full" height="400" src="https://www.youtube.com/embed?listType=user_uploads&list=AiVillCovers67"></iframe>
+<div id="videos" class="p-6 video-gallery">
+  <iframe class="w-full" height="250" src="https://www.youtube.com/embed?listType=user_uploads&list=AiVillCovers67"></iframe>
 </div>
 
-<!-- DOWNLOADS -->
 <div id="downloads" class="hidden p-6">
   <p>Add your MP3 links here</p>
 </div>
-
 </div>
 
 <script>
-let playCutscene = localStorage.getItem('cutscene') !== 'off';
+/* MOJANG LOADING */
+const mojangLoad = document.getElementById('mojangLoad');
+const mojangText = document.getElementById('mojangText');
+setTimeout(()=>{
+  mojangText.classList.add('explode');
+},1500);
+setTimeout(()=>{
+  mojangLoad.style.display='none';
+  startLoadingScreen();
+},2500);
 
-function toggleSetting(){
-  playCutscene = !playCutscene;
-  localStorage.setItem('cutscene', playCutscene ? 'on':'off');
-  alert('Cutscene: ' + (playCutscene ? 'ON':'OFF'));
+/* LOADING SCREEN */
+function startLoadingScreen(){
+  const loading = document.getElementById('loading');
+  loading.classList.remove('hidden');
+
+  setTimeout(()=>{
+    document.getElementById('logo').style.transform='scale(0.5)';
+    document.getElementById('loadingText').style.opacity=1;
+  },1000);
+
+  setTimeout(()=>{
+    document.getElementById('logo').style.transform='scale(1.5)';
+  },2500);
+
+  setTimeout(()=>{
+    loading.style.display='none';
+    let firstTime = !localStorage.getItem('visited');
+    if(firstTime){ localStorage.setItem('visited','true'); startCutscene(); }
+    else{ startSite(); }
+  },4000);
 }
 
-function showTab(tab){
-  document.getElementById('videos').classList.add('hidden');
-  document.getElementById('downloads').classList.add('hidden');
-  document.getElementById(tab).classList.remove('hidden');
-}
-
-// LOADING ANIMATION
-setTimeout(()=>{
-  document.getElementById('logo').style.transform='scale(0.5)';
-  document.getElementById('loadingText').style.opacity=1;
-},2000);
-
-setTimeout(()=>{
-  document.getElementById('logo').style.transform='scale(1.5)';
-},4000);
-
-setTimeout(()=>{
-  document.getElementById('loading').style.display='none';
-  if(playCutscene){ startCutscene(); } else { startSite(); }
-},5000);
-
-// CUTSCENE
+/* CUTSCENE */
 const lines=[
-"Hi",
-"Villager Covers here",
+"Hi","Villager Covers here",
 "I made this website because some fan asked me to share downloads",
 "So instead of that",
 "I made a website for you guys",
@@ -99,27 +148,49 @@ const lines=[
 "Thanks guys",
 "Shoutout to @BravoMC06"
 ];
-
 let i=0;
 function startCutscene(){
   document.getElementById('cutscene').classList.remove('hidden');
+  document.getElementById('cutsceneToggle').checked = true;
   nextLine();
 }
-
 function nextLine(){
-  if(i>=lines.length){ startSite(); return; }
+  if(i>=lines.length){ scrollCutsceneUp(); return; }
   document.getElementById('cutText').innerText=lines[i];
   i++;
   setTimeout(nextLine,2000);
 }
+function skipCutscene(){ scrollCutsceneUp(); }
 
-function skipCutscene(){ startSite(); }
-
-function startSite(){
-  document.getElementById('cutscene').style.display='none';
-  document.getElementById('site').classList.remove('hidden');
+/* SCROLL CUTSCENE UP */
+function scrollCutsceneUp(){
+  const cut = document.getElementById('cutscene');
+  const site = document.getElementById('site');
+  cut.style.transition='transform 1.5s ease';
+  cut.style.transform='translateY(-100vh)';
+  site.classList.remove('hidden');
+  setTimeout(()=>{
+    cut.style.display='none';
+    site.style.transform='translateY(0)';
+  },1500);
 }
-</script>
 
+/* SITE TABS */
+function showTab(tab){
+  document.getElementById('videos').classList.add('hidden');
+  document.getElementById('downloads').classList.add('hidden');
+  document.getElementById(tab).classList.remove('hidden');
+}
+
+/* SETTINGS SIDEBAR */
+function toggleCutsceneSidebar(){
+  const bar = document.getElementById('settingsBar');
+  bar.style.left = (bar.style.left==='0px') ? '-250px' : '0px';
+}
+
+document.getElementById('cutsceneToggle').addEventListener('change',(e)=>{
+  localStorage.setItem('cutscene', e.target.checked ? 'on':'off');
+});
+</script>
 </body>
 </html>
